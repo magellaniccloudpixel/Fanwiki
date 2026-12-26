@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>fanwiki</title>
+  <style>
+    :root{
+      --bg:#24182F; --panel:#684675; --mint:#B7CED0; --lime:#C9E66F; --cream:#F0E8DA;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--cream)}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(0,0,0,.35);position:sticky;top:0;backdrop-filter:blur(8px)}
+    .brand{font-weight:800;letter-spacing:.5px;color:var(--lime)}
+    input{flex:1;max-width:420px;padding:9px 12px;border-radius:10px;border:1px solid rgba(240,232,218,.25);background:#170f1f;color:var(--cream)}
+    .nav{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+    .nav span{padding:6px 10px;border-radius:8px;background:rgba(104,70,117,.45)}
+    main{max-width:1080px;margin:0 auto;padding:20px}
+    .section{margin-bottom:28px}
+    .section h2{margin:0 0 12px;font-size:18px;color:var(--mint)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg,rgba(104,70,117,.55),rgba(23,15,31,.9));border:1px solid rgba(183,206,208,.2);border-radius:14px;padding:14px}
+    .badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:var(--lime);color:#170f1f;font-weight:700}
+    .poll button{margin-top:8px;padding:7px 10px;border-radius:8px;border:0;background:var(--mint);color:#170f1f;font-weight:700;cursor:pointer}
+    .muted{color:rgba(240,232,218,.75);font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">fanwiki</div>
+    <input id="search" placeholder="ძიება ფილმებში / სერიალებში..." />
+    <div class="nav">
+      <span>პროფილი</span><span>შენახულები</span><span>სეთინგები</span><span>კატალოგი</span><span>მესენჯერი</span>
+    </div>
+  </header>
+  <main>
+    <section class="section">
+      <h2>მომავალი დამატებები — გამოკითხვა</h2>
+      <div class="grid" id="polls"></div>
+    </section>
+    <section class="section">
+      <h2>დამატებული კატალოგი</h2>
+      <div class="grid" id="catalog"></div>
+    </section>
+  </main>
+  <script>
+    const upcoming = [
+      {id:'u1', title:'ბუნკერი — სეზონი 2', type:'სერიალი', votes:12},
+      {id:'u2', title:'ვეფხისტყაოსანი (ანიმაცია)', type:'ანიმაცია', votes:19},
+      {id:'u3', title:'ოქროს ფერმა (2185)', type:'ფილმი', votes:7}
+    ];
+    const items = [
+      {title:'ინტერსტელარი', type:'ფილმი', year:'2014'},
+      {title:'ბერსერკი', type:'ანიმე', year:'1997'},
+      {title:'დოქტორი ვინ', type:'სერიალი', year:'2005'}
+    ];
+    const pollsEl = document.getElementById('polls');
+    const catEl = document.getElementById('catalog');
+    const searchEl = document.getElementById('search');
+
+    function renderPolls(){
+      pollsEl.innerHTML = upcoming.map(p => `
+        <div class="card poll">
+          <span class="badge">${p.type}</span>
+          <h3>${p.title}</h3>
+          <div class="muted">ხმები: <strong id="v-${p.id}">${p.votes}</strong></div>
+          <button onclick="vote('${p.id}')">ხმის მიცემა</button>
+        </div>`).join('');
+    }
+    window.vote = (id) => {
+      const p = upcoming.find(x => x.id === id);
+      p.votes++;
+      document.getElementById('v-' + id).textContent = p.votes;
+    };
+    function renderCatalog(q=''){
+      const f = items.filter(i => i.title.toLowerCase().includes(q.toLowerCase()) || i.type.includes(q));
+      catEl.innerHTML = f.map(i => `
+        <div class="card">
+          <span class="badge">${i.type}</span>
+          <h3>${i.title}</h3>
+          <div class="muted">წელი: ${i.year}</div>
+        </div>`).join('');
+    }
+    searchEl.addEventListener('input', e => renderCatalog(e.target.value));
+    renderPolls(); renderCatalog();
+  </script>
+</body>
+</html>
