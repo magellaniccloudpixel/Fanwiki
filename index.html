@@ -6,83 +6,612 @@
   <title>fanwiki</title>
   <style>
     :root{
-      --bg:#24182F; --panel:#684675; --mint:#B7CED0; --lime:#C9E66F; --cream:#F0E8DA;
+      --bg:#24182F;
+      --header:#1a1024;
+      --panel:#684675;
+      --accent:#C9E66F;
+      --mint:#B7CED0;
+      --cream:#F0E8DA;
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--cream)}
-    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(0,0,0,.35);position:sticky;top:0;backdrop-filter:blur(8px)}
-    .brand{font-weight:800;letter-spacing:.5px;color:var(--lime)}
-    input{flex:1;max-width:420px;padding:9px 12px;border-radius:10px;border:1px solid rgba(240,232,218,.25);background:#170f1f;color:var(--cream)}
-    .nav{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
-    .nav span{padding:6px 10px;border-radius:8px;background:rgba(104,70,117,.45)}
-    main{max-width:1080px;margin:0 auto;padding:20px}
-    .section{margin-bottom:28px}
-    .section h2{margin:0 0 12px;font-size:18px;color:var(--mint)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-    .card{background:linear-gradient(180deg,rgba(104,70,117,.55),rgba(23,15,31,.9));border:1px solid rgba(183,206,208,.2);border-radius:14px;padding:14px}
-    .badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:var(--lime);color:#170f1f;font-weight:700}
-    .poll button{margin-top:8px;padding:7px 10px;border-radius:8px;border:0;background:var(--mint);color:#170f1f;font-weight:700;cursor:pointer}
-    .muted{color:rgba(240,232,218,.75);font-size:13px}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,sans-serif;
+      background:var(--bg);
+      color:var(--cream);
+    }
+    header{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      padding:14px 16px;
+      background:var(--header);
+      border-bottom:1px solid rgba(240,232,218,.14);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .brand{font-weight:800;font-size:20px;color:var(--accent);margin-right:auto}
+    input[type="search"]{
+      flex:1;
+      min-width:160px;
+      max-width:320px;
+      padding:9px 12px;
+      border-radius:10px;
+      border:1px solid rgba(240,232,218,.22);
+      background:var(--bg);
+      color:var(--cream);
+    }
+    .nav{display:flex;gap:6px;flex-wrap:wrap}
+    .pill{
+      background:var(--panel);
+      color:var(--cream);
+      border:0;
+      border-radius:999px;
+      padding:7px 12px;
+      font-size:13px;
+      cursor:pointer;
+    }
+    .pill.accent{
+      background:var(--accent);
+      color:#1b1324;
+      font-weight:700;
+    }
+    main{max-width:960px;margin:0 auto;padding:18px 16px 48px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+    .card{
+      background:var(--panel);
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(240,232,218,.14);
+      cursor:pointer;
+      transition:transform .15s ease;
+    }
+    .card:hover{transform:translateY(-2px);border-color:var(--accent)}
+    .card-cover{
+      height:160px;
+      background-size:cover;
+      background-position:center;
+    }
+    .badge{
+      display:inline-block;
+      background:var(--accent);
+      color:#1b1324;
+      font-weight:700;
+      font-size:12px;
+      padding:3px 10px;
+      border-radius:999px;
+    }
+    .card-body{padding:14px}
+    .card-title{font-size:18px;font-weight:700;margin:8px 0 6px}
+    .meta-row{display:flex;justify-content:space-between;font-size:13px;color:var(--mint)}
+
+    /* HEX ფერების პანელი */
+    .palette-drawer{
+      display:none;
+      max-width:960px;
+      margin:14px auto 0;
+      padding:0 16px;
+    }
+    .palette-drawer.open{display:block}
+    .palette-box{
+      background:#1a1024;
+      border:1px solid rgba(240,232,218,.2);
+      border-radius:16px;
+      padding:14px;
+    }
+    .palette-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    .color-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:rgba(255,255,255,.04);
+      padding:8px;
+      border-radius:10px;
+      font-size:12px;
+    }
+    .color-row input[type="color"]{
+      width:34px;height:34px;border:0;background:none;padding:0;cursor:pointer;
+    }
+    .color-row input[type="text"]{
+      width:92px;padding:6px 8px;border-radius:8px;
+      border:1px solid rgba(240,232,218,.22);
+      background:var(--bg);color:var(--cream);font-family:monospace;
+    }
+
+    /* დეტალური გვერდი (მოდალი) */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(10,7,16,.88);
+      display:none;
+      justify-content:center;
+      align-items:flex-start;
+      overflow-y:auto;
+      padding:16px 10px 40px;
+      z-index:50;
+    }
+    .modal-backdrop.open{display:flex}
+    .detail-page{
+      width:100%;
+      max-width:740px;
+      border-radius:20px;
+      overflow:hidden;
+      background:#2e1d3d;
+      color:var(--cream);
+      border:2px solid var(--accent);
+      box-shadow:0 20px 60px rgba(0,0,0,.6);
+    }
+    .hero{
+      position:relative;
+      min-height:220px;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      background:
+        linear-gradient(to top, #2e1d3d 12%, rgba(0,0,0,.25) 100%),
+        var(--item-hero-img) center/cover no-repeat;
+    }
+    .close-btn{
+      position:fixed;
+      top:14px;
+      right:14px;
+      z-index:60;
+      background:#16101f;
+      color:#fff;
+      border:1px solid var(--accent);
+      border-radius:999px;
+      padding:8px 14px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .hero-title{font-size:28px;font-weight:900;margin:0}
+    .hero-sub{margin-top:6px;font-size:13px;color:var(--mint)}
+    .detail-body{padding:18px}
+    .info-grid{
+      display:grid;
+      grid-template-columns:110px 1fr;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .poster{
+      width:100%;
+      aspect-ratio:3/4;
+      object-fit:cover;
+      border-radius:10px;
+      background:rgba(255,255,255,.1);
+    }
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip{
+      font-size:12px;
+      padding:3px 9px;
+      border-radius:999px;
+      background:rgba(104,70,117,.6);
+      border:1px solid rgba(240,232,218,.25);
+    }
+    .chip.tag{
+      background:rgba(201,230,111,.15);
+      color:var(--accent);
+      border-color:rgba(201,230,111,.4);
+    }
+    .section-label{
+      font-size:13px;
+      letter-spacing:1.5px;
+      text-transform:uppercase;
+      color:var(--accent);
+      margin:22px 0 10px;
+      padding-top:14px;
+      border-top:1px solid rgba(240,232,218,.15);
+      font-weight:800;
+    }
+    .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+    .char-card{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:rgba(0,0,0,.25);
+      padding:10px;
+      border-radius:12px;
+      border-left:3px solid var(--accent);
+    }
+    .char-avatar{
+      width:54px;
+      height:54px;
+      border-radius:10px;
+      object-fit:cover;
+      background:rgba(255,255,255,.1);
+      flex-shrink:0;
+    }
+    .gallery{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:8px;
+    }
+    .gallery img{
+      width:100%;
+      height:140px;
+      object-fit:cover;
+      border-radius:10px;
+      background:rgba(255,255,255,.08);
+    }
+    .user-box{
+      background:rgba(0,0,0,.22);
+      padding:14px;
+      border-radius:14px;
+      border:1px solid rgba(240,232,218,.14);
+    }
+    .stars{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 14px}
+    .star-btn{
+      width:28px;height:28px;border-radius:6px;
+      border:1px solid rgba(240,232,218,.25);
+      background:var(--bg);color:var(--cream);
+      cursor:pointer;font-weight:700;
+    }
+    .star-btn.active{background:var(--accent);color:#1b1324;border-color:var(--accent)}
+    .statuses{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+    .status-btn{
+      padding:6px 11px;border-radius:999px;
+      border:1px solid rgba(240,232,218,.25);
+      background:var(--bg);color:var(--cream);
+      font-size:12px;cursor:pointer;
+    }
+    .status-btn.active{background:var(--mint);color:#17121f;font-weight:700;border-color:var(--mint)}
+    .note-input-row{display:flex;gap:8px;margin-top:8px}
+    .note-input-row input{
+      flex:1;padding:9px 10px;border-radius:8px;
+      border:1px solid rgba(240,232,218,.25);
+      background:var(--bg);color:var(--cream);
+    }
+    .add-btn{
+      background:var(--accent);color:#1b1324;border:0;
+      border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;
+    }
+    .notes-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+    .note-item{
+      background:rgba(104,70,117,.45);
+      padding:8px 10px;border-radius:8px;font-size:13px;
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+    }
+    .del-note{background:none;border:0;color:#ffb3b3;cursor:pointer;font-weight:bold}
   </style>
 </head>
 <body>
   <header>
     <div class="brand">fanwiki</div>
-    <input id="search" placeholder="ძიება ფილმებში / სერიალებში..." />
+    <input id="search" type="search" placeholder="ძიება..." />
     <div class="nav">
-      <span>პროფილი</span><span>შენახულები</span><span>სეთინგები</span><span>კატალოგი</span><span>მესენჯერი</span>
+      <button class="pill" data-filter="all">ყველა</button>
+      <button class="pill" data-filter="ანიმაცია">ანიმაცია</button>
+      <button id="togglePalette" class="pill accent">🎨 ფერები (HEX)</button>
     </div>
   </header>
-  <main>
-    <section class="section">
-      <h2>მომავალი დამატებები — გამოკითხვა</h2>
-      <div class="grid" id="polls"></div>
-    </section>
-    <section class="section">
-      <h2>დამატებული კატალოგი</h2>
-      <div class="grid" id="catalog"></div>
-    </section>
-  </main>
-  <script>
-    const upcoming = [
-      {id:'u1', title:'ბუნკერი — სეზონი 2', type:'სერიალი', votes:12},
-      {id:'u2', title:'ვეფხისტყაოსანი (ანიმაცია)', type:'ანიმაცია', votes:19},
-      {id:'u3', title:'ოქროს ფერმა (2185)', type:'ფილმი', votes:7}
-    ];
-    const items = [
-      {title:'ინტერსტელარი', type:'ფილმი', year:'2014'},
-      {title:'ბერსერკი', type:'ანიმე', year:'1997'},
-      {title:'დოქტორი ვინ', type:'სერიალი', year:'2005'}
-    ];
-    const pollsEl = document.getElementById('polls');
-    const catEl = document.getElementById('catalog');
-    const searchEl = document.getElementById('search');
 
-    function renderPolls(){
-      pollsEl.innerHTML = upcoming.map(p => `
-        <div class="card poll">
-          <span class="badge">${p.type}</span>
-          <h3>${p.title}</h3>
-          <div class="muted">ხმები: <strong id="v-${p.id}">${p.votes}</strong></div>
-          <button onclick="vote('${p.id}')">ხმის მიცემა</button>
-        </div>`).join('');
-    }
-    window.vote = (id) => {
-      const p = upcoming.find(x => x.id === id);
-      p.votes++;
-      document.getElementById('v-' + id).textContent = p.votes;
+  <section id="paletteDrawer" class="palette-drawer">
+    <div class="palette-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="color:var(--accent)">ფერების პალიტრა (ibisPaint HEX კოდები)</strong>
+        <button id="resetColors" class="pill">საწყის ფერებზე დაბრუნება</button>
+      </div>
+      <div id="paletteGrid" class="palette-grid"></div>
+    </div>
+  </section>
+
+  <main>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="modal" class="modal-backdrop" aria-hidden="true">
+    <button id="closeModal" class="close-btn">✕ დახურვა</button>
+    <article id="detailPage" class="detail-page"></article>
+  </div>
+
+  <script>
+    // აქ ჩაწერე შენი სასურველი HEX ფერები (ibisPaint-დან)
+    const THEME_COLORS = {
+      bg: '#24182F',
+      header: '#1A1024',
+      panel: '#684675',
+      accent: '#C9E66F',
+      mint: '#B7CED0',
+      cream: '#F0E8DA'
     };
-    function renderCatalog(q=''){
-      const f = items.filter(i => i.title.toLowerCase().includes(q.toLowerCase()) || i.type.includes(q));
-      catEl.innerHTML = f.map(i => `
-        <div class="card">
-          <span class="badge">${i.type}</span>
-          <h3>${i.title}</h3>
-          <div class="muted">წელი: ${i.year}</div>
-        </div>`).join('');
+
+    const COLOR_LABELS = [
+      ['bg', 'მთავარი ფონი'],
+      ['header', 'ჰედერი'],
+      ['panel', 'ბარათები'],
+      ['accent', 'აქცენტი'],
+      ['mint', 'მეორე ტექსტი'],
+      ['cream', 'ძირითადი ტექსტი']
+    ];
+
+    const COLOR_STORE_KEY = 'fanwiki_theme_hex_v1';
+    let currentColors = { ...THEME_COLORS, ...JSON.parse(localStorage.getItem(COLOR_STORE_KEY) || '{}') };
+
+    function applyColors(){
+      const root = document.documentElement;
+      Object.entries(currentColors).forEach(([k, hex]) => {
+        root.style.setProperty('--' + k, hex);
+      });
     }
-    searchEl.addEventListener('input', e => renderCatalog(e.target.value));
-    renderPolls(); renderCatalog();
+
+    function renderPalette(){
+      const pg = document.getElementById('paletteGrid');
+      pg.innerHTML = COLOR_LABELS.map(([key, label]) => `
+        <div class="color-row">
+          <input type="color" data-picker="${key}" value="${currentColors[key]}" />
+          <div>
+            <div>${label}</div>
+            <input type="text" data-hex="${key}" value="${currentColors[key]}" maxlength="7" />
+          </div>
+        </div>
+      `).join('');
+
+      pg.querySelectorAll('[data-picker]').forEach(picker => {
+        picker.addEventListener('input', () => {
+          const key = picker.dataset.picker;
+          currentColors[key] = picker.value.toUpperCase();
+          pg.querySelector(`[data-hex="${key}"]`).value = currentColors[key];
+          localStorage.setItem(COLOR_STORE_KEY, JSON.stringify(currentColors));
+          applyColors();
+        });
+      });
+
+      pg.querySelectorAll('[data-hex]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const key = inp.dataset.hex;
+          let val = inp.value.trim();
+          if(!val.startsWith('#')) val = '#' + val;
+          if(/^#[0-9A-Fa-f]{6}$/.test(val)){
+            currentColors[key] = val.toUpperCase();
+            pg.querySelector(`[data-picker="${key}"]`).value = currentColors[key];
+            localStorage.setItem(COLOR_STORE_KEY, JSON.stringify(currentColors));
+            applyColors();
+          }
+        });
+      });
+    }
+
+    const STATUS_LIST = [
+      'ვუყურებ',
+      'მომავალში ვუყურებ',
+      'ნაყურები მაქვს',
+      'მომწონს',
+      'არ მომწონს'
+    ];
+
+    // ფილმების სია: ახლის (მაგ. კონკიას) დასამატებლად უბრალოდ ჩასვი ახალი {...} ბლოკი მძიმის შემდეგ
+    const ITEMS = [
+      {
+        id: 'tangled',
+        type: 'ანიმაცია',
+        title: 'რაპუნცელი (Tangled)',
+        country: 'აშშ',
+        year: '2010',
+        genres: ['სათავგადასავლო', 'კომედია', 'ფენტეზი', 'მიუზიკლი'],
+        tags: ['#კოშკი', '#ჯადოსნურითმა', '#დისნეი', '#ფარნები'],
+        synopsis: 'ჯადოსნური, 21-მეტრიანი ოქროსფერი თმის მქონე რაპუნცელი მთელ ცხოვრებას მაღალ კოშკში ატარებს. როცა იქ შემთხვევით ხვდება მომხიბვლელი ქურდი ფლინ რაიდერი, გოგონა პირველად გადაწყვეტს გარე სამყაროს ნახვას და საკუთარი წარმომავლობის აღმოჩენას.',
+        heroImg: 'url("images/tangled-banner.jpg")',
+        posterImg: 'images/tangled-poster.jpg',
+        characters: [
+          { name: 'რაპუნცელი', actor: 'მენდი მური', avatar: 'images/tangled-rapunzel.jpg' },
+          { name: 'ფლინ რაიდერი (იუჯინი)', actor: 'ზაქარი ლევი', avatar: 'images/tangled-flynn.jpg' },
+          { name: 'დედა გოთელი', actor: 'დონა მერფი', avatar: 'images/tangled-gothel.jpg' },
+          { name: 'მაქსიმუსი', actor: 'დი ბრედლი ბეიკერი', avatar: 'images/tangled-max.jpg' }
+        ],
+        gallery: [
+          'images/tangled-g1.jpg',
+          'images/tangled-g2.jpg',
+          'images/tangled-g3.jpg',
+          'images/tangled-g4.jpg'
+        ]
+      }
+    ];
+
+    const STORE_KEY = 'fanwiki_user_data_v1';
+    const userData = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    let activeFilter = 'all';
+
+    function getItemState(id){
+      if(!userData[id]) userData[id] = { rating: 0, status: '', notes: [] };
+      return userData[id];
+    }
+    function saveState(){
+      localStorage.setItem(STORE_KEY, JSON.stringify(userData));
+    }
+
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const modal = document.getElementById('modal');
+    const detailPage = document.getElementById('detailPage');
+
+    function renderGrid(){
+      const q = search.value.trim().toLowerCase();
+      const filtered = ITEMS.filter(it => {
+        const okType = activeFilter === 'all' || it.type === activeFilter;
+        const text = (it.title + ' ' + it.genres.join(' ') + ' ' + it.tags.join(' ')).toLowerCase();
+        return okType && (!q || text.includes(q));
+      });
+
+      grid.innerHTML = filtered.map(it => {
+        const st = getItemState(it.id);
+        return `
+          <div class="card" data-id="${it.id}">
+            <div class="card-cover" style="background-image:${it.heroImg}, linear-gradient(135deg,#684675,#24182F)"></div>
+            <div class="card-body">
+              <span class="badge">${it.type}</span>
+              <div class="card-title">${it.title}</div>
+              <div class="meta-row">
+                <span>${it.year} • ${it.country}</span>
+                <span>${st.rating ? '★ ' + st.rating + '/10' : 'შეუფასებელი'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDetail(id){
+      const it = ITEMS.find(x => x.id === id);
+      if(!it) return;
+      const st = getItemState(id);
+
+      detailPage.style.setProperty('--item-hero-img', it.heroImg + ', linear-gradient(135deg,#684675,#24182F)');
+
+      const genresHtml = it.genres.map(g => `<span class="chip">${g}</span>`).join('');
+      const tagsHtml = it.tags.map(t => `<span class="chip tag">${t}</span>`).join('');
+
+      const charsHtml = it.characters.map(c => `
+        <div class="char-card">
+          <img class="char-avatar" src="${c.avatar}" alt="${c.name}" onerror="this.style.visibility='hidden'" />
+          <div>
+            <div style="font-weight:700;font-size:14px">${c.name}</div>
+            <div style="font-size:12px;color:var(--mint)">${c.actor}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const galleryHtml = it.gallery.map(src =>
+        `<img src="${src}" alt="${it.title}" onerror="this.style.display='none'" />`
+      ).join('');
+
+      const starsHtml = Array.from({length:10}, (_,i) => i+1).map(n =>
+        `<button class="star-btn ${st.rating === n ? 'active' : ''}" data-rate="${n}">${n}</button>`
+      ).join('');
+
+      const statusHtml = STATUS_LIST.map(s =>
+        `<button class="status-btn ${st.status === s ? 'active' : ''}" data-status="${s}">${s}</button>`
+      ).join('');
+
+      const notesHtml = st.notes.map((txt, idx) => `
+        <div class="note-item">
+          <span>${txt}</span>
+          <button class="del-note" data-del="${idx}">✕</button>
+        </div>
+      `).join('');
+
+      detailPage.innerHTML = `
+        <div class="hero">
+          <h1 class="hero-title">${it.title}</h1>
+          <div class="hero-sub">${it.year} • ${it.country}</div>
+        </div>
+        <div class="detail-body">
+          <div class="info-grid">
+            <img class="poster" src="${it.posterImg}" alt="${it.title}" onerror="this.style.visibility='hidden'" />
+            <div>
+              <p style="margin:0;line-height:1.5;font-size:14px">${it.synopsis}</p>
+              <div class="chips">${genresHtml}</div>
+              <div class="chips">${tagsHtml}</div>
+            </div>
+          </div>
+
+          <div class="section-label">პერსონაჟები და მსახიობები</div>
+          <div class="chars">${charsHtml}</div>
+
+          <div class="section-label">კადრები ფილმიდან</div>
+          <div class="gallery">${galleryHtml}</div>
+
+          <div class="section-label">ჩემი შეფასება, სტატუსი და ჩანართი</div>
+          <div class="user-box">
+            <div style="font-size:13px;color:var(--mint)">შეაფასე 1-დან 10-მდე (${st.rating || '—'}/10):</div>
+            <div class="stars">${starsHtml}</div>
+
+            <div style="font-size:13px;color:var(--mint);margin-bottom:6px">აირჩიე სტატუსი:</div>
+            <div class="statuses">${statusHtml}</div>
+
+            <div style="font-size:13px;color:var(--mint)">დაამატე საკუთარი ჩანართი / კომენტარი:</div>
+            <div class="note-input-row">
+              <input id="noteInput" type="text" placeholder="დაწერე შენი აზრი..." />
+              <button id="addNoteBtn" class="add-btn">დამატება</button>
+            </div>
+            <div class="notes-list">${notesHtml}</div>
+          </div>
+        </div>
+      `;
+
+      detailPage.querySelectorAll('[data-rate]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.rating = Number(btn.dataset.rate);
+          saveState();
+          openDetail(id);
+          renderGrid();
+        });
+      });
+
+      detailPage.querySelectorAll('[data-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.status = st.status === btn.dataset.status ? '' : btn.dataset.status;
+          saveState();
+          openDetail(id);
+        });
+      });
+
+      detailPage.querySelector('#addNoteBtn').addEventListener('click', () => {
+        const inp = detailPage.querySelector('#noteInput');
+        const val = inp.value.trim();
+        if(!val) return;
+        st.notes.push(val);
+        saveState();
+        openDetail(id);
+      });
+
+      detailPage.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.notes.splice(Number(btn.dataset.del), 1);
+          saveState();
+          openDetail(id);
+        });
+      });
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    grid.addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if(card) openDetail(card.dataset.id);
+    });
+
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    document.getElementById('togglePalette').addEventListener('click', () => {
+      document.getElementById('paletteDrawer').classList.toggle('open');
+    });
+
+    document.getElementById('resetColors').addEventListener('click', () => {
+      currentColors = { ...THEME_COLORS };
+      localStorage.removeItem(COLOR_STORE_KEY);
+      applyColors();
+      renderPalette();
+    });
+
+    search.addEventListener('input', renderGrid);
+    document.getElementById('closeModal').addEventListener('click', () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    });
+    modal.addEventListener('click', e => {
+      if(e.target === modal){
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    applyColors();
+    renderPalette();
+    renderGrid();
   </script>
 </body>
 </html>
