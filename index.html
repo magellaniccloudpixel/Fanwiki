@@ -86,8 +86,6 @@
     .card-body{padding:14px}
     .card-title{font-size:18px;font-weight:700;margin:8px 0 6px}
     .meta-row{display:flex;justify-content:space-between;font-size:13px;color:var(--mint)}
-
-    /* HEX ფერების პანელი */
     .palette-drawer{
       display:none;
       max-width:960px;
@@ -124,8 +122,6 @@
       border:1px solid rgba(240,232,218,.22);
       background:var(--bg);color:var(--cream);font-family:monospace;
     }
-
-    /* დეტალური გვერდი (მოდალი) */
     .modal-backdrop{
       position:fixed;
       inset:0;
@@ -201,6 +197,16 @@
       color:var(--accent);
       border-color:rgba(201,230,111,.4);
     }
+    .warning-box{
+      background:rgba(255,190,90,.12);
+      border:1px solid #ffbe5a;
+      color:#ffe3b0;
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+      margin-bottom:14px;
+      line-height:1.4;
+    }
     .section-label{
       font-size:13px;
       letter-spacing:1.5px;
@@ -240,6 +246,13 @@
       object-fit:cover;
       border-radius:10px;
       background:rgba(255,255,255,.08);
+    }
+    .chapter-card{
+      background:rgba(0,0,0,.22);
+      padding:12px 14px;
+      border-radius:12px;
+      margin-bottom:8px;
+      border-left:3px solid var(--mint);
     }
     .user-box{
       background:rgba(0,0,0,.22);
@@ -289,6 +302,7 @@
     <div class="nav">
       <button class="pill" data-filter="all">ყველა</button>
       <button class="pill" data-filter="ანიმაცია">ანიმაცია</button>
+      <button class="pill" data-filter="fantrans">fantrans</button>
       <button id="togglePalette" class="pill accent">🎨 ფერები (HEX)</button>
     </div>
   </header>
@@ -313,7 +327,6 @@
   </div>
 
   <script>
-    // აქ ჩაწერე შენი სასურველი HEX ფერები (ibisPaint-დან)
     const THEME_COLORS = {
       bg: '#24182F',
       header: '#1A1024',
@@ -387,7 +400,6 @@
       'არ მომწონს'
     ];
 
-    // ფილმების სია: ახლის (მაგ. კონკიას) დასამატებლად უბრალოდ ჩასვი ახალი {...} ბლოკი მძიმის შემდეგ
     const ITEMS = [
       {
         id: 'tangled',
@@ -412,6 +424,25 @@
           'images/tangled-g3.jpg',
           'images/tangled-g4.jpg'
         ]
+      },
+      {
+        id: 'fantrans-sample',
+        type: 'fantrans',
+        title: 'ჩემი ნათარგმნი მოთხრობა',
+        author: 'ავტორის სახელი',
+        year: '2026',
+        country: 'თარგმანი',
+        genres: ['მოთხრობა', 'ფანთარგმანი'],
+        tags: ['#fantrans', '#თარგმანი'],
+        warning: '⚠️ გაფრთხილება: ეს არის სამოყვარულო თარგმანი, ამიტომ ტექსტში შესაძლოა შეგხვდეთ გრამატიკული ან სტილისტური შეცდომები.',
+        synopsis: 'აქ ჩაწერე მოთხრობის მოკლე აღწერა.',
+        heroImg: 'url("images/fantrans-cover.jpg")',
+        posterImg: 'images/fantrans-cover.jpg',
+        chapters: [
+          { title: 'თავი 1 — დასაწყისი', text: 'აქ ჩასვი პირველი თავის ტექსტი...' }
+        ],
+        characters: [],
+        gallery: []
       }
     ];
 
@@ -436,20 +467,21 @@
       const q = search.value.trim().toLowerCase();
       const filtered = ITEMS.filter(it => {
         const okType = activeFilter === 'all' || it.type === activeFilter;
-        const text = (it.title + ' ' + it.genres.join(' ') + ' ' + it.tags.join(' ')).toLowerCase();
+        const text = (it.title + ' ' + (it.author || '') + ' ' + it.genres.join(' ') + ' ' + it.tags.join(' ')).toLowerCase();
         return okType && (!q || text.includes(q));
       });
 
       grid.innerHTML = filtered.map(it => {
         const st = getItemState(it.id);
+        const heroVal = st.customHeroImg || it.heroImg;
         return `
           <div class="card" data-id="${it.id}">
-            <div class="card-cover" style="background-image:${it.heroImg}, linear-gradient(135deg,#684675,#24182F)"></div>
+            <div class="card-cover" style="background-image:${heroVal}, linear-gradient(135deg,#684675,#24182F)"></div>
             <div class="card-body">
               <span class="badge">${it.type}</span>
               <div class="card-title">${it.title}</div>
               <div class="meta-row">
-                <span>${it.year} • ${it.country}</span>
+                <span>${it.year} • ${it.author || it.country}</span>
                 <span>${st.rating ? '★ ' + st.rating + '/10' : 'შეუფასებელი'}</span>
               </div>
             </div>
@@ -462,25 +494,45 @@
       const it = ITEMS.find(x => x.id === id);
       if(!it) return;
       const st = getItemState(id);
+      const heroVal = st.customHeroImg || it.heroImg;
+      const posterVal = st.customPosterImg || it.posterImg;
 
-      detailPage.style.setProperty('--item-hero-img', it.heroImg + ', linear-gradient(135deg,#684675,#24182F)');
+      detailPage.style.setProperty('--item-hero-img', heroVal + ', linear-gradient(135deg,#684675,#24182F)');
 
       const genresHtml = it.genres.map(g => `<span class="chip">${g}</span>`).join('');
       const tagsHtml = it.tags.map(t => `<span class="chip tag">${t}</span>`).join('');
 
-      const charsHtml = it.characters.map(c => `
-        <div class="char-card">
-          <img class="char-avatar" src="${c.avatar}" alt="${c.name}" onerror="this.style.visibility='hidden'" />
-          <div>
-            <div style="font-weight:700;font-size:14px">${c.name}</div>
-            <div style="font-size:12px;color:var(--mint)">${c.actor}</div>
-          </div>
-        </div>
-      `).join('');
+      const warningHtml = it.warning ? `<div class="warning-box">${it.warning}</div>` : '';
 
-      const galleryHtml = it.gallery.map(src =>
-        `<img src="${src}" alt="${it.title}" onerror="this.style.display='none'" />`
-      ).join('');
+      const chaptersHtml = (it.chapters && it.chapters.length) ? `
+        <div class="section-label">თავები</div>
+        ${it.chapters.map(ch => `
+          <div class="chapter-card">
+            <div style="font-weight:700;margin-bottom:4px;color:var(--accent)">${ch.title}</div>
+            <div style="font-size:14px;line-height:1.5">${ch.text}</div>
+          </div>
+        `).join('')}
+      ` : '';
+
+      const charsHtml = (it.characters && it.characters.length) ? `
+        <div class="section-label">პერსონაჟები და მსახიობები</div>
+        <div class="chars">${it.characters.map(c => `
+          <div class="char-card">
+            <img class="char-avatar" src="${c.avatar}" alt="${c.name}" onerror="this.style.visibility='hidden'" />
+            <div>
+              <div style="font-weight:700;font-size:14px">${c.name}</div>
+              <div style="font-size:12px;color:var(--mint)">${c.actor}</div>
+            </div>
+          </div>
+        `).join('')}</div>
+      ` : '';
+
+      const galleryHtml = (it.gallery && it.gallery.length) ? `
+        <div class="section-label">კადრები ფილმიდან</div>
+        <div class="gallery">${it.gallery.map(src =>
+          `<img src="${src}" alt="${it.title}" onerror="this.style.display='none'" />`
+        ).join('')}</div>
+      ` : '';
 
       const starsHtml = Array.from({length:10}, (_,i) => i+1).map(n =>
         `<button class="star-btn ${st.rating === n ? 'active' : ''}" data-rate="${n}">${n}</button>`
@@ -500,11 +552,19 @@
       detailPage.innerHTML = `
         <div class="hero">
           <h1 class="hero-title">${it.title}</h1>
-          <div class="hero-sub">${it.year} • ${it.country}</div>
+          <div class="hero-sub">${it.year} • ${it.author || it.country}</div>
         </div>
         <div class="detail-body">
+          ${warningHtml}
+          <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <label class="pill accent" style="display:inline-block;cursor:pointer">
+              📷 ფოტოს ატვირთვა
+              <input id="uploadCoverInput" type="file" accept="image/*" style="display:none" />
+            </label>
+            ${st.customHeroImg ? `<button id="resetCoverBtn" class="pill">ფოტოს წაშლა</button>` : ''}
+          </div>
           <div class="info-grid">
-            <img class="poster" src="${it.posterImg}" alt="${it.title}" onerror="this.style.visibility='hidden'" />
+            <img class="poster" src="${posterVal}" alt="${it.title}" onerror="this.style.visibility='hidden'" />
             <div>
               <p style="margin:0;line-height:1.5;font-size:14px">${it.synopsis}</p>
               <div class="chips">${genresHtml}</div>
@@ -512,11 +572,9 @@
             </div>
           </div>
 
-          <div class="section-label">პერსონაჟები და მსახიობები</div>
-          <div class="chars">${charsHtml}</div>
-
-          <div class="section-label">კადრები ფილმიდან</div>
-          <div class="gallery">${galleryHtml}</div>
+          ${chaptersHtml}
+          ${charsHtml}
+          ${galleryHtml}
 
           <div class="section-label">ჩემი შეფასება, სტატუსი და ჩანართი</div>
           <div class="user-box">
@@ -535,6 +593,35 @@
           </div>
         </div>
       `;
+
+      const uploadInp = detailPage.querySelector('#uploadCoverInput');
+      if (uploadInp) {
+        uploadInp.addEventListener('change', () => {
+          const file = uploadInp.files && uploadInp.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = reader.result;
+            st.customHeroImg = `url("${dataUrl}")`;
+            st.customPosterImg = dataUrl;
+            saveState();
+            openDetail(id);
+            renderGrid();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const resetCoverBtn = detailPage.querySelector('#resetCoverBtn');
+      if (resetCoverBtn) {
+        resetCoverBtn.addEventListener('click', () => {
+          delete st.customHeroImg;
+          delete st.customPosterImg;
+          saveState();
+          openDetail(id);
+          renderGrid();
+        });
+      }
 
       detailPage.querySelectorAll('[data-rate]').forEach(btn => {
         btn.addEventListener('click', () => {
